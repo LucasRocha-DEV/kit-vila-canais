@@ -1,0 +1,1566 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vila dos Canais · Ao Vivo</title>
+<meta name="theme-color" content="#0d0b14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vila">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png?v=1">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=1">
+<link rel="shortcut icon" href="/favicon.ico?v=1">
+<link rel="manifest" href="/manifest.webmanifest?v=1">
+<!--VILA_META_AUTH-->
+<style>
+:root{
+  --bg:#0d0b14; --bg2:#151122; --bg3:#1e1830; --card:#191428; --borda:#2e2647;
+  --txt:#f3f0ff; --mut:#9e95b8; --ouro:#ffd76a; --verde:#22c55e; --azul:#3b82f6;
+  --rosa:#ff5cad; --laranja:#fb923c; --vermelho:#ef4444; --ciano:#06b6d4;
+  --nav-h:64px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px;line-height:1.45;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* Barra superior fixa */
+.topbar{
+  position:sticky;top:0;z-index:40;background:rgba(13,11,20,.94);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--borda);padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+}
+.top-row{max-width:1480px;margin:0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;letter-spacing:.2px}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  background:var(--bg3);border:1px solid var(--borda);font-size:12px;font-weight:600;white-space:nowrap;
+}
+.pill.live{border-color:#14532d;background:#052e16;color:#86efac}
+.pill.warn{border-color:#78350f;background:#451a03;color:#fde68a}
+.pill.err{border-color:#7f1d1d;background:#450a0a;color:#fca5a5}
+.pill.alert{border-color:#9d174d;background:#500724;color:#fbcfe8;cursor:pointer}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.pulse{animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.82)}}
+.chips-live{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.chip-ag{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+  background:#0c2d1d;border:1px solid #166534;color:#bbf7d0;font-size:11.5px;font-weight:600;cursor:pointer;
+}
+.btn-top{
+  background:var(--ouro);color:#111;border:none;border-radius:8px;padding:6px 11px;font-weight:800;font-size:12px;
+}
+
+/* Layout principal */
+.app{max-width:1480px;margin:0 auto;padding:12px 12px calc(var(--nav-h) + 20px + env(safe-area-inset-bottom))}
+.desk-grid{display:block}
+.painel-lat{display:none}
+
+/* Navegação Mobile inferior */
+.bnav{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding-bottom:env(safe-area-inset-bottom);
+  background:rgba(19,15,30,.97);backdrop-filter:blur(12px);
+  border-top:1px solid var(--borda);
+  display:grid;grid-template-columns:repeat(4,1fr);
+}
+.bnav button{
+  background:none;border:none;color:var(--mut);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;position:relative;min-height:48px;
+}
+.bnav button.on{color:var(--ouro)}
+.bnav .ico{font-size:19px;line-height:1}
+.badge{
+  position:absolute;top:6px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;
+  border-radius:999px;background:var(--rosa);color:#111;font-size:10.5px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* Desktop split >= 920px */
+@media(min-width:920px){
+  .app{padding:14px 18px 24px}
+  .bnav{display:none}
+  .desk-grid{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(360px,.92fr);gap:16px;align-items:start}
+  .col-vila{display:block!important}
+  .painel-lat{
+    display:flex;flex-direction:column;position:sticky;top:64px;
+    max-height:calc(100vh - 80px);background:var(--bg2);border:1px solid var(--borda);border-radius:14px;overflow:hidden;
+  }
+  .mobile-pane{display:none!important}
+}
+
+/* Tabs do painel lateral desktop */
+.tabs-desk{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--borda);background:var(--bg3)}
+.tabs-desk button{
+  border:none;background:none;padding:11px 6px;font-size:12px;font-weight:700;color:var(--mut);
+  border-bottom:2px solid transparent;display:flex;align-items:center;justify-content:center;gap:5px;
+}
+.tabs-desk button.on{color:var(--ouro);border-bottom-color:var(--ouro);background:rgba(255,215,106,.06)}
+.pane-scroll{overflow-y:auto;padding:12px;flex:1}
+
+/* Filtros e cabeçalhos de seção */
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.sec-title{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--borda);border-radius:9px;padding:2px}
+.seg button{border:none;background:none;color:var(--mut);padding:4px 10px;border-radius:7px;font-size:11.5px;font-weight:700}
+.seg button.on{background:var(--bg3);color:var(--ouro)}
+
+/* Salas em pixel art */
+.salas-grid{display:flex;flex-direction:column;gap:12px}
+.sala{
+  background:var(--bg2);border:2px solid #000;border-radius:12px;overflow:hidden;
+  box-shadow:0 6px 20px rgba(0,0,0,.35);
+}
+.sala.ativa{border-color:#3d2f6b}
+.sala-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;
+  background:#09080f;border-bottom:1px solid var(--borda);font-size:12.5px;font-weight:800;
+}
+.sala-top .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--bg3);color:var(--mut)}
+.sala-top .tag.on{background:#052e16;color:#86efac}
+.est{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px 8px;background:#161124;border-bottom:1px solid var(--borda)}
+.est div{text-align:center;background:#231c38;border-radius:6px;padding:4px 2px;font-size:10px;color:var(--mut)}
+.est b{display:block;font-size:13px;color:var(--ouro);line-height:1.1}
+.cena{position:relative;background:#1b1427}
+.cena canvas{width:100%;display:block;image-rendering:pixelated;cursor:pointer}
+.bal{
+  position:absolute;transform:translateX(-50%);background:#fff;color:#111;
+  font-size:10.5px;font-weight:800;padding:2px 7px;border:2px solid #000;border-radius:6px;
+  white-space:nowrap;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.45);max-width:155px;overflow:hidden;text-overflow:ellipsis;
+}
+.bal:after{content:'';position:absolute;left:45%;bottom:-7px;border:4px solid transparent;border-top-color:#000}
+.bal.alerta{background:#ff5cad;color:#111}
+.bal.live{background:#bbf7d0;color:#052e16}
+.sala-lista{padding:8px 10px;display:flex;flex-direction:column;gap:6px;background:#120e1c}
+.mini-vid{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;
+  background:var(--bg3);border:1px solid var(--borda);border-radius:9px;cursor:pointer;
+}
+.mini-vid:hover{border-color:var(--ouro)}
+.mini-vid.fora{border-color:#166534;background:#0a2218}
+.mini-vid .t{font-weight:700;font-size:12.5px}
+.mini-vid .s{font-size:11.5px;color:var(--mut)}
+
+/* Cidade e Praça */
+.cidade{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+@media(min-width:600px){.cidade{grid-template-columns:repeat(3,1fr)}}
+.predio{
+  background:var(--bg2);border:2px solid #000;border-radius:10px;overflow:hidden;cursor:pointer;
+  display:flex;flex-direction:column;transition:border-color .15s;
+}
+.predio:hover{border-color:var(--ouro)}
+.predio.ativo{border-color:#22c55e}
+.predio .ptop{padding:5px 8px;background:#09080f;font-size:11.5px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.predio canvas{width:100%;display:block;image-rendering:pixelated;background:#254b30}
+.predio .ptxt{padding:6px 8px;font-size:11px;color:var(--mut);line-height:1.35;flex:1}
+.predio .ptxt b{color:var(--txt)}
+
+.praca-wrap{margin-top:12px;background:var(--bg2);border:2px solid #000;border-radius:12px;overflow:hidden}
+.praca-wrap canvas{width:100%;display:block;image-rendering:pixelated;cursor:pointer}
+
+/* Cards de conteúdo */
+.card{
+  background:var(--card);border:1px solid var(--borda);border-radius:12px;padding:11px 12px;margin-bottom:10px;
+}
+.card.urg{border-color:#be185d;background:linear-gradient(180deg,#2a1026 0%,#1a1326 100%)}
+.card.live{border-color:#166534;background:linear-gradient(180deg,#0b251b 0%,#151225 100%)}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
+.card-tit{font-weight:800;font-size:13.5px}
+.st-tag{
+  display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;
+  padding:2px 8px;border-radius:999px;white-space:nowrap;
+}
+.st-ok{background:#052e16;color:#86efac}
+.st-live{background:#064e3b;color:#6ee7b7}
+.st-rec{background:#1e293b;color:#93c5fd}
+.st-alerta{background:#500724;color:#fbcfe8}
+.st-wait{background:#431407;color:#fdba74}
+.st-idle{background:#27203a;color:#9e95b8}
+
+.btn-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.btn{
+  border:1px solid var(--borda);background:var(--bg3);color:var(--txt);border-radius:9px;
+  padding:8px 12px;font-size:12.5px;font-weight:700;min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+}
+.btn.pri{background:var(--ouro);color:#111;border-color:#000}
+.btn.ok{background:#22c55e;color:#052e16;border-color:#14532d}
+.btn.pink{background:var(--rosa);color:#111;border-color:#831843}
+.btn.sm{padding:5px 9px;min-height:30px;font-size:11.5px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* Barra de 15 etapas */
+.steps{display:flex;gap:3px;margin:7px 0 4px}
+.step{flex:1;height:7px;border-radius:3px;background:#2b2342}
+.step.ok{background:#22c55e}
+.step.rodando{background:#f59e0b;animation:pulse 1.2s infinite}
+.step.precisa_de_voce{background:#ff5cad;animation:pulse 1s infinite}
+.step.falhou{background:#ef4444}
+
+/* Lista de agentes ao vivo */
+.ag-item{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;
+  background:var(--card);border:1px solid var(--borda);margin-bottom:8px;cursor:pointer;
+}
+.ag-item.trab{border-color:#16a34a;background:#0a2218}
+.ag-item.alerta{border-color:#db2777;background:#291025}
+.ag-item.rec{border-color:#2563eb}
+.ag-av{width:32px;height:40px;image-rendering:pixelated;flex:none}
+.ag-body{flex:1;min-width:0}
+.ag-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ag-sub{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Modal / Gaveta */
+.modal-bg{
+  position:fixed;inset:0;z-index:80;background:rgba(5,4,10,.78);backdrop-filter:blur(4px);
+  display:none;align-items:flex-end;justify-content:center;padding:0;
+}
+.modal-bg.on{display:flex}
+@media(min-width:740px){.modal-bg{align-items:center;padding:18px}}
+.modal{
+  width:100%;max-width:860px;max-height:92vh;background:var(--bg2);border:1px solid var(--borda);
+  border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.65);
+}
+@media(min-width:740px){.modal{border-radius:16px;max-height:88vh}}
+.modal-h{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;
+  background:var(--bg3);border-bottom:1px solid var(--borda);flex:none;
+}
+.modal-h h2{margin:0;font-size:15px;font-weight:800;line-height:1.25}
+.modal-x{background:var(--bg2);border:1px solid var(--borda);border-radius:8px;width:36px;height:36px;font-size:16px;font-weight:800;flex:none}
+.modal-tabs{display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid var(--borda);overflow-x:auto;background:#141020;flex:none;align-items:center}
+.modal-tabs button{
+  border:1px solid transparent;background:var(--bg3);color:var(--mut);border-radius:8px;
+  padding:6px 11px;font-size:12px;font-weight:700;white-space:nowrap;
+}
+.modal-tabs button.on{background:var(--ouro);color:#111;border-color:#000}
+.modal-b{padding:14px;overflow-y:auto;flex:1}
+
+/* Conteúdo de modais */
+.campo,textarea,select,input[type=text]{
+  width:100%;background:#0e0b17;color:var(--txt);border:1px solid var(--borda);border-radius:9px;
+  padding:9px 11px;outline:none;
+}
+.campo:focus,textarea:focus,select:focus,input[type=text]:focus{border-color:var(--ouro)}
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:8px 0}
+.pick{
+  border:2px solid var(--borda);background:var(--bg3);border-radius:10px;padding:8px;cursor:pointer;text-align:left;
+}
+.pick.on{border-color:var(--ouro);background:#2a2210}
+.pick img{width:100%;border-radius:6px;display:block;margin-bottom:5px;aspect-ratio:16/9;object-fit:cover}
+.thumbs-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:600px){.thumbs-grid{grid-template-columns:repeat(3,1fr)}}
+.thumb-card{background:var(--bg3);border:1px solid var(--borda);border-radius:10px;padding:8px}
+.thumb-card img{width:100%;border-radius:7px;display:block;cursor:zoom-in}
+.thumb-mini{width:168px!important;border-radius:6px;margin:6px auto;display:block}
+.md-view{
+  background:#0e0b17;border:1px solid var(--borda);border-radius:10px;padding:12px;
+  white-space:pre-wrap;font-size:13px;line-height:1.55;max-height:55vh;overflow-y:auto;
+}
+.md-fala{border-left:3px solid var(--ouro);padding-left:10px;margin:4px 0;color:#fff}
+.md-bloco{color:var(--ouro);font-weight:800;margin-top:10px;display:block}
+video.previa{width:100%;max-height:62vh;border-radius:10px;background:#000}
+audio.voz{width:100%;margin:8px 0}
+
+.switch-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 0;border-bottom:1px solid var(--borda);
+}
+.toast{
+  position:fixed;left:50%;bottom:calc(var(--nav-h) + 14px);transform:translateX(-50%);z-index:100;
+  background:#111;color:#fff;border:1px solid var(--ouro);border-radius:10px;padding:9px 14px;
+  font-size:12.5px;font-weight:700;display:none;max-width:92vw;box-shadow:0 8px 25px rgba(0,0,0,.6);
+}
+.toast.on{display:block}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-row">
+    <div class="brand"><img src="/icons/icon-192.png?v=1" alt="" style="width:24px;height:24px;border-radius:6px;display:block"> <span>Vila dos Canais</span></div>
+    <span id="pill-live" class="pill live"><span class="dot pulse"></span> <span id="live-txt">Conectando…</span></span>
+    <span id="pill-gpu" class="pill">🎛️ GPU —</span>
+    <button id="pill-pend" class="pill alert" style="display:none"></button>
+    <div id="chips-live" class="chips-live"></div>
+    <button class="btn-top" id="btn-novo-top">+ Novo vídeo</button>
+  </div>
+</header>
+
+<main class="app">
+  <div class="desk-grid">
+    <!-- Coluna Principal: Vila Visual -->
+    <section id="pane-vila" class="col-vila">
+      <div class="sec-head">
+        <div class="sec-title">🏠 Casas &amp; Cidade ao vivo <span id="hora-rel" class="mono" style="font-size:11.5px;color:var(--mut)"></span></div>
+        <div class="seg" id="filtro-casas">
+          <button data-f="todas" class="on">Todas</button>
+          <button data-f="ativas">Só ativas</button>
+        </div>
+      </div>
+      <div id="salas" class="salas-grid"></div>
+      <div class="sec-head" style="margin-top:14px">
+        <div class="sec-title">🏙️ Cidade da Vila</div>
+        <span style="font-size:11.5px;color:var(--mut)">Toque para abrir ou enviar ordem</span>
+      </div>
+      <div id="cidade" class="cidade"></div>
+      <div class="praca-wrap">
+        <div class="sala-top"><span>🌳 Praça (equipe fora das casas)</span><span class="tag">☕ descanso</span></div>
+        <canvas id="cv-praca" width="360" height="120"></canvas>
+      </div>
+    </section>
+
+    <!-- Painel Lateral Desktop -->
+    <aside class="painel-lat">
+      <div class="tabs-desk" id="tabs-desk">
+        <button data-t="aprovar" class="on">⚡ Pendências <span id="badge-desk" style="color:var(--rosa)"></span></button>
+        <button data-t="aovivo">📡 Ao Vivo</button>
+        <button data-t="videos">🎬 Esteira</button>
+        <button data-t="controle">⚙️ Controle</button>
+      </div>
+      <div id="desk-body" class="pane-scroll"></div>
+    </aside>
+
+    <!-- Abas Mobile dedicadas -->
+    <section id="pane-aprovar" class="mobile-pane" style="display:none"></section>
+    <section id="pane-videos" class="mobile-pane" style="display:none"></section>
+    <section id="pane-aovivo" class="mobile-pane" style="display:none"></section>
+  </div>
+</main>
+
+<!-- Navegação Mobile inferior -->
+<nav class="bnav" id="bnav">
+  <button data-m="vila" class="on"><span class="ico">🏘️</span><span>Vila</span></button>
+  <button data-m="aprovar"><span class="ico">⚡</span><span>Aprovar</span><span id="badge-mob" class="badge" style="display:none">0</span></button>
+  <button data-m="videos"><span class="ico">🎬</span><span>Vídeos</span></button>
+  <button data-m="aovivo"><span class="ico">📡</span><span>Ao Vivo</span></button>
+</nav>
+
+<!-- Modal Rico -->
+<div id="modal-bg" class="modal-bg">
+  <div class="modal">
+    <div class="modal-h">
+      <h2 id="modal-tit">Detalhes</h2>
+      <button id="modal-close" class="modal-x">✕</button>
+    </div>
+    <div id="modal-tabs" class="modal-tabs" style="display:none"></div>
+    <div id="modal-b" class="modal-b"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const TIME = ['Designer', 'Pauteiro', 'Roteirista', 'Narrador', 'Montador', 'Fiscal'];
+const SW = 172, SH = 120, COLX = [28, 84, 140], ROWY = [54, 94], ESC = 3;
+const PORTA = {x: 163, y: 38};
+const PELE = ['#c68a5e', '#a86b45', '#d9a07a'];
+const ETAPA_CURTA = {
+  pauta:'PAUTA', roteiro:'ROTEIRO', fiscal_roteiro:'FISCAL', aprovacao_roteiro:'VOCÊ',
+  ficha:'FICHA', thumb:'THUMB', voz:'VOZ', aprovacao_voz:'VOCÊ', clipes:'CLIPES',
+  fiscal_clipes:'FISCAL', montagem:'MONTAGEM', render:'RENDER', fiscal_final:'FISCAL',
+  aprovacao_final:'VOCÊ', publicar:'POSTAR'
+};
+
+let D = null;
+let ABA_MOB = 'vila';
+let ABA_DESK = 'aprovar';
+let FILTRO_CASAS = 'todas';
+let MODAL = null;
+let MODAL_TAB = 'resumo';
+let PORT_CONFIRM = null;
+let CSRF_TOKEN = (document.querySelector('meta[name="vila-csrf"]') || {}).content || '';
+const AUTH_REQ = !!document.querySelector('meta[name="vila-auth-required"]');
+let SSE_ATIVO = false;
+const SPR = {};
+const SALAS_CTRL = {};
+const VISTAS = new Set((() => { try { return JSON.parse(sessionStorage.getItem('vilaVistas2') || '[]'); } catch(e){ return []; } })());
+const DEMO = location.search.includes('demo');
+
+function esc(s){
+  return String(s ?? '').replace(/[&<>"'`]/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'
+  }[c]));
+}
+function urlSegura(u){
+  if (!u) return '';
+  try {
+    const parsed = new URL(String(u), location.origin);
+    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? parsed.href : '';
+  } catch(e){ return ''; }
+}
+function statusClasse(st){
+  return ['ok','rodando','precisa_de_voce','falhou','pendente'].includes(st) ? st : 'pendente';
+}
+function px(c,x,y,w,h,cor){ c.fillStyle = cor; c.fillRect(x,y,w||1,h||1); }
+function txt(c,t,x,y,cor){ c.font='bold 5px monospace'; c.textAlign='center'; c.fillStyle=cor||'#fff'; c.fillText(t,x,y); }
+function nomeCurto(k){ const p = String(k||'').split('-'); return p.length > 3 ? p.slice(3).join('-') : k; }
+function fmtTempo(min){ if (min == null) return ''; return min < 1 ? 'agora' : min < 60 ? `há ${min} min` : `há ${Math.round(min/60)} h`; }
+
+function toast(msg, ms=3200){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), ms);
+}
+
+function copiarTexto(t){
+  if (!t) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(() => toast('Copiado para colar no chat!')).catch(() => fallbackCopia(t));
+  } else fallbackCopia(t);
+}
+function fallbackCopia(t){
+  const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta);
+  ta.select(); try { document.execCommand('copy'); toast('Copiado para colar no chat!'); } catch(e){ toast('Selecione e copie manualmente.'); }
+  ta.remove();
+}
+
+function sprite(nome){
+  if (SPR[nome] !== undefined) return SPR[nome];
+  const info = D && D.agentes && D.agentes[nome];
+  const arq = info ? info.sprite : (nome === 'Montador' ? 'Montadora.png' : nome + '.png');
+  const disp = D && D.sprites_disponiveis;
+  if (!arq || (Array.isArray(disp) && !disp.includes(arq))) { SPR[nome] = null; return null; }
+  const im = new Image();
+  im.src = '/sprites/' + encodeURIComponent(arq);
+  SPR[nome] = im;
+  return im;
+}
+
+function pessoa(c, x, y, nome, f, trab, vira){
+  const im = sprite(nome);
+  if (im && im.complete && im.naturalWidth > 0) {
+    const b = trab ? (f % 16 < 8 ? 0 : 1) : 0;
+    c.imageSmoothingEnabled = false;
+    if (vira) { c.save(); c.translate(x - 4 + 16, 0); c.scale(-1, 1); c.drawImage(im, 0, y - 6 + b, 16, 20); c.restore(); }
+    else c.drawImage(im, x - 4, y - 6 + b, 16, 20);
+    return;
+  }
+  const info = D && D.agentes && D.agentes[nome];
+  const roupa = (info && info.cor) || '#888';
+  const pele = PELE[nome.length % 3], bob = trab ? (f % 16 < 8 ? 0 : 1) : 0;
+  y += bob;
+  px(c,x+1,y,6,3,'#2a1a12'); px(c,x,y+1,1,2,'#2a1a12'); px(c,x+7,y+1,1,2,'#2a1a12');
+  px(c,x+1,y+3,6,4,pele); px(c,x+2,y+4,1,1,'#111'); px(c,x+5,y+4,1,1,'#111');
+  px(c,x,y+7,8,5,roupa); px(c,x-1,y+8,1,3,roupa); px(c,x+8,y+8,1,3,roupa);
+  px(c,x+1,y+12,2,2,'#222'); px(c,x+5,y+12,2,2,'#222');
+}
+
+function spr(c,nome,x,y,f,mexe,vira){ pessoa(c,x-4,y-14,nome,f,mexe,vira); }
+function assento(i){ return {x: COLX[i%3]+6, y: ROWY[(i/3)|0]+5}; }
+function frente(i){ return ((i/3)|0) ? 116 : 76; }
+function rota(a,b){
+  const s = assento(a), fa = frente(a), P = [s, {x:s.x, y:fa}];
+  let alvo, fb;
+  if (typeof b === 'number') { const t = assento(b); alvo = {x:t.x-13, y:frente(b)}; fb = alvo.y; }
+  else { alvo = b; fb = b.y; }
+  if (fb !== fa) { const g = Math.abs(s.x-56) < Math.abs(s.x-112) ? 56 : 112; P.push({x:g,y:fa},{x:g,y:fb}); }
+  P.push({x:alvo.x, y:fb});
+  return P;
+}
+function medir(P){ let L=0; for(let i=1;i<P.length;i++) L+=Math.hypot(P[i].x-P[i-1].x, P[i].y-P[i-1].y); return L; }
+function em(P,d){
+  for(let i=1;i<P.length;i++){
+    const s = Math.hypot(P[i].x-P[i-1].x, P[i].y-P[i-1].y);
+    if (d <= s) { const k = s ? d/s : 0; return {x:P[i-1].x+(P[i].x-P[i-1].x)*k, y:P[i-1].y+(P[i].y-P[i-1].y)*k}; }
+    d -= s;
+  }
+  return P[P.length-1];
+}
+function viagem(P,t,pausa){
+  const L = medir(P), ida = L / 1.5;
+  if (t < 0) return null;
+  if (t < ida) return {p:em(P,t*1.5), q:em(P,Math.max(0,t*1.5-1)), fase:0};
+  if (t < ida+pausa) return {p:P[P.length-1], q:P[P.length-1], fase:1};
+  if (t < 2*ida+pausa) { const d = L - (t-ida-pausa)*1.5; return {p:em(P,d), q:em(P,d+1), fase:2}; }
+  return null;
+}
+
+function mesa(c,i,nome,estadoMode,f,cor){
+  const cx = COLX[i%3], dy = ROWY[(i/3)|0];
+  px(c,cx-20,dy,40,4,'#8a5a32'); px(c,cx-20,dy+4,40,2,'#6a4224');
+  px(c,cx-19,dy+6,2,8,'#5a3420'); px(c,cx+17,dy+6,2,8,'#5a3420');
+  px(c,cx-18,dy-11,15,10,'#111');
+  px(c,cx-17,dy-10,13,7, estadoMode===3 ? (f%24<12 ? cor : '#7dd3fc') : estadoMode>=1 ? cor : '#1a2030');
+  if (estadoMode === 3) {
+    for(let k=0;k<3;k++) px(c,cx-16+((f/2+k*3)|0)%9,dy-9+k*2,4,1,'#fff');
+    if (f % 14 < 8) px(c, cx+16, dy-21, 3, 3, '#22c55e');
+  } else if (estadoMode === 2 && f % 14 < 8) {
+    px(c, cx+16, dy-21, 3, 3, '#ff5cad');
+  }
+  px(c,cx-12,dy-1,3,1,'#111'); px(c,cx-1,dy+1,10,1,'#cfcfcf'); px(c,cx+14,dy-2,2,2,'#eee');
+  px(c,cx-20,dy-22,40,7,'#000c');
+  const label = (nome === 'Montador' ? 'Montadora' : nome);
+  txt(c,label,cx,dy-16.5, estadoMode===3 ? '#86efac' : estadoMode ? '#ffd76a' : '#8b82a8');
+}
+
+function tv(c,vids,extras,f,cor){
+  px(c,4,4,34,22,'#111');
+  const itens = [
+    ...vids.map(v => ({tit: nomeCurto(v.key), sub: ETAPA_CURTA[v.etapa] || v.etapa.toUpperCase(), prog: v.feitas/Math.max(1,v.total), live: v.status==='rodando'&&!v.espera})),
+    ...extras.map(x => ({tit: x.assunto || x.acao, sub: '⚡ ' + x.exibicao.slice(0,8).toUpperCase(), prog: x.estado==='trabalhando'?0.7:1, live: x.estado==='trabalhando'}))
+  ];
+  if (!itens.length) { px(c,6,6,30,18,'#1a2230'); px(c,16,11,10,8,cor+'55'); px(c,19,26,4,3,'#111'); return; }
+  const it = itens[((f/50)|0) % itens.length];
+  px(c,6,6,30,18,cor); px(c,6,6,30,7,'#0008');
+  c.save(); c.beginPath(); c.rect(6,6,30,7); c.clip();
+  c.font='bold 5px monospace'; c.textAlign='left'; c.fillStyle='#fff';
+  const w = c.measureText(it.tit).width, off = w > 28 ? ((f*0.65)%(w+30)) : 0;
+  c.fillText(it.tit, 7-off, 11.5); if (w > 28) c.fillText(it.tit, 7-off+w+30, 11.5);
+  c.restore();
+  txt(c, it.sub, 21, 19.5, '#fff');
+  px(c,7,21,28,2,'#0006'); px(c,7,21,Math.round(28*it.prog),2,'#ffd76a');
+  if (it.live && f % 16 < 10) px(c,32,7,3,3,'#22c55e');
+  px(c,19,26,4,3,'#111');
+}
+
+function parede(c,lig,f,cor,nota,vids,extras){
+  px(c,0,0,SW,SH,'#6a4628');
+  for(let y=32;y<SH;y+=6) for(let x=((y/6)%2)*10-10;x<SW;x+=20) px(c,x,y,19,5,'#7a5434');
+  px(c,0,0,SW,32,'#4a3a5e'); px(c,0,30,SW,2,'#2a1f36');
+  tv(c,vids,extras,f,cor);
+  px(c,42,6,36,20,'#a07040'); txt(c,'THUMBS',60,11,'#3b2410');
+  const ok = vids.some(v => v.thumb_ok);
+  [[45,13],[56,13],[67,13]].forEach(([x,y],k) => {
+    if (ok) px(c,x,y,9,8,[cor,'#e9605a','#ffd76a'][k]), px(c,x+1,y+5,4,1,'#fff');
+    else px(c,x,y,9,8,'#c9a77a'), px(c,x+1,y+1,7,6,'#b08a5a');
+    px(c,x+4,y-1,1,1,'#c0392b');
+  });
+  const h = new Date().getHours(), dia = h >= 6 && h < 18;
+  px(c,86,5,22,18,'#2a1f36'); px(c,87,6,20,16,dia?'#88c0ff':'#14204a');
+  if (dia) px(c,101,8,4,4,'#ffe066'); else { px(c,90,8,2,2,'#eee'); px(c,99,10,1,1,'#fff'); px(c,93,16,1,1,'#fff'); }
+  px(c,96,6,2,16,'#2a1f36'); px(c,87,13,20,2,'#2a1f36');
+  px(c,112,4,18,21,'#f4ecd8'); px(c,112,4,18,6,'#2a1f36'); txt(c,'NOTA',121,8.6,'#fff');
+  c.font='bold 11px monospace'; c.textAlign='center'; c.fillStyle = nota && nota.n !== '?' ? '#c0392b' : '#888';
+  c.fillText(nota ? nota.n : '?', 121, 22);
+  px(c,132,22,8,8,'#8b5a2b'); px(c,131,14,10,8,'#2e8b57'); px(c,134,11,4,4,'#3cb371');
+  px(c,144,14,6,9,'#ddd'); px(c,146,lig?15:19,2,3,lig?'#2ea043':'#c0392b');
+  px(c,154,6,16,26,'#3b2410'); px(c,156,8,12,24,'#8b5a2b'); px(c,166,19,1,2,'#ffd76a');
+  px(c,160,44,10,14,'#555'); px(c,161,46,8,4,'#222'); px(c,163,52,3,3,'#fff');
+}
+
+function garantirSalas(){
+  const wrap = document.getElementById('salas');
+  const canais = FILTRO_CASAS === 'ativas'
+    ? D.canais.filter(c => D.videos.some(v => v.canal===c.id) || (D.fora_esteira||[]).some(x => x.canal===c.id))
+    : D.canais;
+  const mostrar = canais.length ? canais : D.canais;
+  const primeiroCanalId = (D.canais && D.canais[0] && D.canais[0].id) || '';
+
+  wrap.innerHTML = '';
+  mostrar.forEach(canal => {
+    const vids = D.videos.filter(v => v.canal === canal.id);
+    const extras = (D.fora_esteira || []).filter(x => x.canal === canal.id);
+    const agsCasa = Object.values(D.agentes).filter(a => a.mesa && a.canal === canal.id && (a.estado === 'trabalhando' || a.estado === 'recente'));
+    const lig = vids.length > 0 || extras.length > 0 || agsCasa.length > 0;
+
+    const el = document.createElement('div');
+    el.className = 'sala' + (lig ? ' ativa' : '');
+    const statusTag = vids.length
+      ? `${vids.length} na esteira`
+      : (extras.length ? `⚡ ${extras.length} ao vivo` : '🌙 dormindo');
+
+    el.innerHTML =
+      `<div class="sala-top"><span>${esc(canal.nome)}</span><span class="tag ${lig?'on':''}">${statusTag}</span></div>` +
+      `<div class="est">${canal.esteira.map(([g,n]) => `<div><b>${n}</b>${esc(g)}</div>`).join('')}</div>` +
+      `<div class="cena"><canvas width="${SW*ESC}" height="${SH*ESC}"></canvas></div>` +
+      `<div class="sala-lista"></div>`;
+
+    const cena = el.querySelector('.cena');
+    const cv = cena.querySelector('canvas');
+    const idx = n => TIME.indexOf(n);
+
+    const baloes = {};
+    vids.forEach(v => {
+      if (!baloes[v.quem]) baloes[v.quem] = [];
+      baloes[v.quem].push({tipo:'vid', v});
+    });
+    TIME.forEach(n => {
+      const a = D.agentes[n];
+      if (!a) return;
+      const temAqui = a.estado !== 'livre' && (a.canal === canal.id || (!a.canal && canal.id === primeiroCanalId));
+      if (temAqui && !baloes[n] && a.estado === 'trabalhando') {
+        baloes[n] = [{tipo:'ag', a}];
+      } else if (temAqui && !baloes[n] && a.estado === 'recente' && extras.some(e => e.agente === n)) {
+        baloes[n] = [{tipo:'ag', a}];
+      }
+    });
+
+    Object.entries(baloes).forEach(([quem, items]) => {
+      const i = idx(quem), s = i >= 0 ? assento(i) : PORTA;
+      const b = document.createElement('div');
+      const it = items[0];
+      if (it.tipo === 'vid') {
+        const v = it.v;
+        const nPend = items.filter(x => x.v && x.v.status === 'precisa_de_voce').length;
+        b.className = 'bal' + (v.status === 'precisa_de_voce' ? ' alerta' : (v.status === 'rodando' && !v.espera ? ' live' : ''));
+        b.textContent = nPend > 1 ? `${nPend} p/ aprovar` : v.status === 'precisa_de_voce' ? 'Você aprova?' : (v.espera ? 'fila placa' : v.etapa_nome);
+        b.onclick = e => { e.stopPropagation(); abrirModalVideo(v.key); };
+      } else {
+        const a = it.a;
+        b.className = 'bal' + (a.estado === 'trabalhando' ? ' live' : '');
+        b.textContent = a.estado === 'trabalhando' ? a.acao : `${a.assunto || a.acao} (${fmtTempo(a.ha_min)})`;
+        b.onclick = e => { e.stopPropagation(); abrirModalAgente(quem); };
+      }
+      b.style.left = Math.min(84, Math.max(15, s.x / SW * 100)) + '%';
+      b.style.top = Math.max(2, (s.y - 36) / SH * 100) + '%';
+      cena.appendChild(b);
+    });
+
+    cv.onclick = e => {
+      const r = cv.getBoundingClientRect(), x = (e.clientX - r.left)/r.width * SW, y = (e.clientY - r.top)/r.height * SH;
+      if (x > 148 && y < 44) { abrirModalAgente('Diretor'); return; }
+      if (x > 108 && x < 132 && y < 28) { abrirModalAgente('Analista'); return; }
+      if (x < 42 && y < 30 && vids.length) { abrirModalVideo(vids[0].key); return; }
+      if (x >= 40 && x < 80 && y < 28) { abrirModalAgente('Designer'); return; }
+      if (y < 30) { abrirModalNovo(canal.id); return; }
+      const agente = TIME[(y < 76 ? 0 : 3) + (x < 56 ? 0 : x < 112 ? 1 : 2)];
+      abrirModalAgente(agente);
+    };
+
+    const lst = el.querySelector('.sala-lista');
+    let lh = vids.map(v => {
+      const tag = v.status === 'precisa_de_voce' ? '<span class="st-tag st-alerta">⚡ Aprovar</span>'
+        : v.espera ? '<span class="st-tag st-wait">⏳ Fila GPU</span>'
+        : `<span class="st-tag st-live">🟢 ${esc(v.etapa_nome)}</span>`;
+      return `<div class="mini-vid" data-vkey="${esc(v.key)}">
+        <div><div class="t">🎬 ${esc(v.nome_curto)} <span style="opacity:.7">(${v.feitas}/${v.total})</span></div>
+        <div class="s">${esc(v.quem_exibicao)} · ${esc(v.detalhe || v.etapa_nome)}</div></div>${tag}</div>`;
+    }).join('');
+    lh += extras.map(x => `<div class="mini-vid fora" data-ag="${esc(x.agente)}">
+      <div><div class="t">⚡ ${esc(x.exibicao)}: ${esc(x.assunto)}</div>
+      <div class="s">${esc(x.acao)} · ${esc(x.resumo || '')}</div></div>
+      <span class="st-tag ${x.estado==='trabalhando'?'st-live':'st-rec'}">${x.estado==='trabalhando'?'AO VIVO':fmtTempo(x.ha_min)}</span></div>`).join('');
+    if (!lh) lh = `<div style="font-size:12px;color:var(--mut);padding:4px 2px">Equipe descansando. Toque em uma mesa para mandar recado ou na parede para novo vídeo.</div>`;
+    lst.innerHTML = lh;
+    lst.querySelectorAll('[data-vkey]').forEach(n => n.onclick = () => abrirModalVideo(n.dataset.vkey));
+    lst.querySelectorAll('[data-ag]').forEach(n => n.onclick = () => abrirModalAgente(n.dataset.ag));
+
+    const viagens = [];
+    vids.forEach(v => {
+      if (v.de && v.de !== v.quem && idx(v.de) >= 0 && v.ha != null && v.ha <= 20)
+        viagens.push({id:v.key+'|e|'+v.de_etapa, quem:v.de, P:rota(idx(v.de), idx(v.quem)>=0 ? idx(v.quem) : {x:150,y:40}), tipo:'entrega', fala:'pronto!', pausa:30});
+      if (v.conversa && v.conversa.min <= 20 && v.quem !== 'Fiscal' && idx(v.quem) >= 0)
+        viagens.push({id:v.key+'|c|'+v.conversa.txt, quem:'Fiscal', P:rota(idx('Fiscal'), idx(v.quem)), tipo:'conversa', fala:'refazer', pausa:55});
+    });
+    (D.entregas_recentes || []).forEach(ent => {
+      if (ent.canal === canal.id && ent.ha_min <= 20 && idx(ent.de) >= 0) {
+        const dest = idx(ent.para) >= 0 ? idx(ent.para) : {x:152, y:40};
+        viagens.push({id:'tr|'+ent.id, quem:ent.de, P:rota(idx(ent.de), dest), tipo:'entrega', fala:'entreguei!', pausa:35});
+      }
+    });
+    for (let k = viagens.length - 1; k >= 0; k--) if (VISTAS.has(viagens[k].id)) viagens.splice(k, 1);
+    let prox = 10; const ocup = new Set();
+    viagens.forEach(g => {
+      if (ocup.has(g.quem)) g.ini = 1e9;
+      else { g.ini = prox; prox += 2 * medir(g.P) / 1.5 + g.pausa + 20; ocup.add(g.quem); }
+    });
+
+    const naPorta = [];
+    vids.forEach(v => {
+      if (idx(v.quem) < 0) {
+        const j = naPorta.findIndex(x => x.quem === v.quem);
+        if (j < 0) naPorta.push(v); else if (v.status === 'precisa_de_voce') naPorta[j] = v;
+      }
+    });
+
+    wrap.appendChild(el);
+    const c = cv.getContext('2d'); c.setTransform(ESC,0,0,ESC,0,0); c.imageSmoothingEnabled = false;
+    SALAS_CTRL[canal.id] = {c, canal, vids, extras, lig, viagens, naPorta, primeiroCanalId};
+  });
+}
+
+function renderCidade(){
+  const cid = document.getElementById('cidade');
+  const fl = D.fila;
+  const pendOrd = (D.ordens || []).filter(o => o.status === 'pendente').length;
+  const predios = [
+    ['📬 Correio', 'Carteiro', '#c0392b',
+      D.correio.length ? D.correio.map(c => `<b>${esc(c.nome_curto)}</b><br>${esc(c.situ)}`).join('<br>') : 'Correio vazio',
+      () => D.correio.length ? abrirModalVideo(D.correio[0].key) : abrirModalAgente('Carregador')],
+    ['🏥 UPA (Fila)', 'Atendente', '#2563eb',
+      fl === null ? 'Atualizando na próxima ronda' : (fl.length ? fl.slice(0,2).map(r => `<b>${esc(r.canal||'')}</b> ${esc((r.tema||r.video_key||'').slice(0,26))}`).join('<br>') + (fl.length>2?`<br>+${fl.length-2} na fila`:'') : 'Fila vazia · toque p/ pedir'),
+      () => abrirModalNovo()],
+    ['🎛️ GPU & Portões', 'Narrador', '#0f8a8f',
+      (D.gpu ? `Uso ${D.gpu.uso}% · ${(D.gpu.vram_usada/1024).toFixed(1)}/${(D.gpu.vram_total/1024).toFixed(0)}GB<br>` : '') +
+      `Roteiro: <b>${D.portoes.aprovacao_roteiro?'ON':'OFF'}</b> · Voz: <b>${D.portoes.aprovacao_voz?'ON':'OFF'}</b>`,
+      () => abrirModalPortoes()],
+    ['🧪 Laboratório', 'Estrategista', '#7c3aed',
+      estadoTxt('Estrategista') || 'Caçador de nichos & estratégia',
+      () => abrirModalAgente('Estrategista')],
+    ['📊 Analista', 'Analista', '#0d9488',
+      estadoTxt('Analista') || 'Nota semanal & anti-flop',
+      () => abrirModalAgente('Analista')],
+    ['🏗️ Obra & Vigia', 'Construtor', '#4b5563',
+      `${estadoTxt('Construtor') || 'Construtor livre'}<br>Ordens pendentes: <b>${pendOrd}</b>`,
+      () => abrirModalAgente('Construtor')],
+  ];
+  cid.innerHTML = '';
+  predios.forEach(([nome, npc, cor, txtHtml, fn], k) => {
+    const ag = D.agentes[npc];
+    const ativo = (ag && ag.estado === 'trabalhando') || (npc === 'Construtor' && D.agentes.Vigia && D.agentes.Vigia.estado === 'trabalhando');
+    const el = document.createElement('div');
+    el.className = 'predio' + (ativo ? ' ativo' : '');
+    el.innerHTML = `<div class="ptop"><span>${esc(nome)}</span>${ativo?'<span style="color:#86efac">●</span>':''}</div><canvas width="120" height="54"></canvas><div class="ptxt">${txtHtml}</div>`;
+    el.onclick = fn;
+    cid.appendChild(el);
+    el._cv = el.querySelector('canvas').getContext('2d');
+    el._cv.setTransform(2,0,0,2,0,0); el._cv.imageSmoothingEnabled = false;
+    el._info = {nome, npc, cor, ativo, k};
+  });
+}
+
+function estadoTxt(nome){
+  const a = D && D.agentes && D.agentes[nome];
+  if (!a || a.estado === 'livre') return '';
+  if (a.estado === 'trabalhando') return `🟢 ${esc(a.acao)}`;
+  if (a.estado === 'esperando_voce') return `🔴 ${esc(a.acao)}`;
+  return `🔵 ${esc(a.acao)} (${esc(fmtTempo(a.ha_min))})`;
+}
+
+function desenharQuadros(ts){
+  const f = Math.floor(ts / 110);
+  Object.values(SALAS_CTRL).forEach(S => {
+    const {c, canal, vids, extras, lig, viagens, naPorta, primeiroCanalId} = S;
+    parede(c, lig, f, canal.cor, canal.nota, vids, extras);
+    const anda = {};
+    viagens.forEach(g => {
+      const r = viagem(g.P, f - g.ini, g.pausa);
+      if (r) anda[g.quem] = {p:r.p, vira:r.p.x < r.q.x - 0.01, g, fase:r.fase};
+      if (g.id && (f - g.ini) > (2*medir(g.P)/1.5 + g.pausa) && !VISTAS.has(g.id)) {
+        VISTAS.add(g.id); try { sessionStorage.setItem('vilaVistas2', JSON.stringify([...VISTAS])); } catch(e){}
+      }
+    });
+    TIME.forEach((n, i) => {
+      const s = assento(i);
+      const a = D.agentes[n];
+      const vid = vids.find(v => v.quem === n);
+      let mode = 0;
+      if (vid && vid.status === 'precisa_de_voce') mode = 2;
+      else if ((vid && vid.status === 'rodando' && !vid.espera) || (a && a.estado === 'trabalhando' && (a.canal === canal.id || (!a.canal && canal.id === primeiroCanalId)))) mode = 3;
+      else if ((vid && vid.espera) || (a && a.estado === 'recente' && (a.canal === canal.id || (!a.canal && canal.id === primeiroCanalId)))) mode = 1;
+
+      if (!anda[n]) spr(c, n, s.x, s.y + (mode || lig ? 0 : 1), f + i * 7, mode === 3, false);
+      mesa(c, i, n, mode, f, canal.cor);
+      if (!anda[n] && mode === 0) txt(c, (f/8|0)%3 === 0 ? 'z' : 'Z', s.x + 11, s.y - 8 - ((f/5|0)%5), '#9fb3d9');
+    });
+    naPorta.forEach((v, k) => {
+      spr(c, v.quem, PORTA.x - k*11, PORTA.y, f, false, true);
+      if (v.status === 'precisa_de_voce' && f % 14 < 8) px(c, PORTA.x - k*11 + 5, PORTA.y - 24, 4, 4, '#ff5cad');
+    });
+    Object.entries(anda).sort((a,b) => a[1].p.y - b[1].p.y).forEach(([n, a]) => {
+      const parado = a.fase === 1;
+      spr(c, n, a.p.x, a.p.y, parado ? 0 : f*3, !parado, a.vira);
+      if (a.g.tipo === 'entrega' && a.fase === 0) px(c, a.p.x+(a.vira?-7:3), a.p.y-11, 4, 5, '#fff');
+      if (parado) {
+        const w = a.g.fala.length * 3 + 4;
+        px(c, a.p.x - w/2, a.p.y - 28, w, 7, a.g.tipo==='conversa' ? '#fff' : '#000c');
+        txt(c, a.g.fala, a.p.x, a.p.y - 22.8, a.g.tipo==='conversa' ? '#c0392b' : '#ffd76a');
+      }
+    });
+    if (!lig) px(c, 0, 0, SW, SH, '#0006');
+  });
+
+  document.querySelectorAll('#cidade .predio').forEach(el => {
+    const c = el._cv, info = el._info;
+    if (!c || !info) return;
+    px(c,0,0,60,27,'#254b30'); px(c,0,23,60,4,'#6d5e43');
+    px(c,4,5,30,18,'#d9c7a7'); px(c,2,2,34,4,info.cor); px(c,15,14,8,9,'#5a3420');
+    px(c,7,9,5,4,'#88c0ff'); px(c,26,9,5,4,'#88c0ff');
+    pessoa(c, 42, 11, info.npc, f + info.k*4, info.ativo, false);
+    if (info.npc === 'Construtor') pessoa(c, 52, 11, 'Vigia', f + 7, D.agentes.Vigia && D.agentes.Vigia.estado === 'trabalhando', false);
+  });
+
+  const cvP = document.getElementById('cv-praca');
+  if (cvP && D) {
+    const cp = cvP.getContext('2d'); cp.setTransform(2,0,0,2,0,0); cp.imageSmoothingEnabled = false;
+    const livres = Object.values(D.agentes).filter(a => !a.mesa);
+    px(cp,0,0,180,60,'#254b30'); px(cp,0,26,180,3,'#6d5e43'); px(cp,0,55,180,5,'#6d5e43');
+    livres.slice(0, 7).forEach((a, i) => {
+      const x = 14 + i * 24;
+      pessoa(cp, x, 20, a.nome, f + i*5, a.estado === 'trabalhando', false);
+      if (a.estado === 'trabalhando' && f % 14 < 8) px(cp, x+10, 12, 3, 3, '#22c55e');
+      if (a.estado === 'esperando_voce' && f % 14 < 8) px(cp, x+10, 12, 3, 3, '#ff5cad');
+      txt(cp, a.exibicao.slice(0,7), x+4, 48, a.estado==='trabalhando' ? '#86efac' : '#e2e8f0');
+    });
+    cvP.onclick = e => {
+      const r = cvP.getBoundingClientRect(), x = (e.clientX - r.left)/r.width * 180;
+      const idx = Math.floor((x - 8) / 24);
+      if (livres[idx]) abrirModalAgente(livres[idx].nome);
+    };
+  }
+  if (!document.hidden) requestAnimationFrame(desenharQuadros);
+}
+
+/* ---------- Renderização dos Painéis ---------- */
+function htmlAprovar(){
+  const pends = D.pendencias || [];
+  let h = `<div class="sec-head"><div class="sec-title">⚡ Esperando você (${pends.length})</div></div>`;
+  if (!pends.length) {
+    h += `<div class="card"><div style="font-weight:700">Tudo aprovado por aqui 🎉</div><div style="font-size:12.5px;color:var(--mut);margin-top:4px">Nenhuma etapa aguardando sua resposta agora.</div></div>`;
+  } else {
+    h += pends.map(v => `
+      <div class="card urg">
+        <div class="card-h">
+          <div>
+            <div class="card-tit">🎬 ${esc(v.nome_curto)}</div>
+            <div style="font-size:11.5px;color:var(--mut)">${esc(v.canal.toUpperCase())} · ${esc(v.formato)} · ${v.feitas}/${v.total}</div>
+          </div>
+          <span class="st-tag st-alerta">${esc(v.etapa_nome)}</span>
+        </div>
+        <div style="font-size:12.5px;margin:6px 0">${esc(v.detalhe || 'Aguardando sua revisão.')}</div>
+        <div class="btn-row">
+          <button class="btn pink" data-act="abrir-video" data-key="${esc(v.key)}" data-tab="resumo">👀 Abrir e Aprovar</button>
+          ${v.ativos.roteiro ? `<button class="btn" data-act="abrir-video" data-key="${esc(v.key)}" data-tab="roteiro">📝 Ver roteiro</button>` : ''}
+          ${v.ativos.previa_iphone || v.ativos.previa_celular ? `<button class="btn" data-act="abrir-video" data-key="${esc(v.key)}" data-tab="midia">🎬 Assistir prévia</button>` : ''}
+          ${v.ativos.audio_voz ? `<button class="btn" data-act="abrir-video" data-key="${esc(v.key)}" data-tab="midia">🎙️ Ouvir voz</button>` : ''}
+          ${v.ativos.thumbs && v.ativos.thumbs.length ? `<button class="btn" data-act="abrir-video" data-key="${esc(v.key)}" data-tab="thumbs">🖼️ Thumbs (${v.ativos.thumbs.length})</button>` : ''}
+        </div>
+      </div>`).join('');
+  }
+  if ((D.correio || []).some(c => c.aprovado)) {
+    h += `<div class="sec-title" style="margin:12px 0 8px">📬 Prontos no Correio (falta "pode publicar")</div>`;
+    h += D.correio.filter(c => c.aprovado).map(c => `
+      <div class="card">
+        <div class="card-h"><div class="card-tit">${esc(c.nome_curto)}</div><span class="st-tag st-ok">Aprovado</span></div>
+        <div class="btn-row"><button class="btn pri" data-act="prep-pub" data-key="${esc(c.key)}">🚀 Preparar "pode publicar"</button></div>
+      </div>`).join('');
+  }
+  return h;
+}
+
+function htmlAoVivo(){
+  const ags = Object.values(D.agentes);
+  const peso = {trabalhando:0, esperando_voce:1, recente:2, livre:3};
+  ags.sort((a,b) => (peso[a.estado] ?? 3) - (peso[b.estado] ?? 3));
+
+  let h = `<div class="sec-head"><div class="sec-title">📡 Equipe ao vivo (${ags.length} agentes)</div></div>`;
+  h += ags.map(a => {
+    const cls = a.estado === 'trabalhando' ? 'trab' : a.estado === 'esperando_voce' ? 'alerta' : a.estado === 'recente' ? 'rec' : '';
+    const tag = a.estado === 'trabalhando' ? `<span class="st-tag st-live">🟢 Trabalhando</span>`
+      : a.estado === 'esperando_voce' ? `<span class="st-tag st-alerta">🔴 Esperando você</span>`
+      : a.estado === 'recente' ? `<span class="st-tag st-rec">🔵 ${esc(fmtTempo(a.ha_min))}</span>`
+      : `<span class="st-tag st-idle">💤 Livre</span>`;
+    const sub = a.estado === 'livre' ? a.cargo : (a.acao + (a.assunto ? ' · ' + a.assunto : '') + (a.resumo ? ' — ' + a.resumo : ''));
+    return `<div class="ag-item ${cls}" data-act="abrir-agente" data-agente="${esc(a.nome)}">
+      ${a.sprite ? `<img class="ag-av" src="/sprites/${encodeURIComponent(a.sprite)}" alt="">` : `<div class="ag-av" style="display:flex;align-items:center;justify-content:center;font-size:20px;background:#0f172a;border-radius:6px">🛡️</div>`}
+      <div class="ag-body">
+        <div class="ag-top"><b>${esc(a.exibicao)}</b>${tag}</div>
+        <div class="ag-sub">${esc(sub)}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  h += `<div class="sec-head" style="margin-top:14px"><div class="sec-title">📦 Entregas recentes (últimas 24 h)</div></div>`;
+  const ents = D.entregas_recentes || [];
+  if (!ents.length) h += `<div class="card" style="color:var(--mut)">Nenhuma entrega registrada nas últimas 24 h.</div>`;
+  else h += ents.slice(0, 8).map(e => `
+    <div class="card" style="padding:9px 11px">
+      <div style="display:flex;justify-content:space-between;gap:6px;font-size:12.5px">
+        <b>${esc(e.de_exibicao)} → ${esc(e.para_exibicao)}</b>
+        <span style="color:var(--mut)">${esc(e.hora)} (${esc(fmtTempo(e.ha_min))})</span>
+      </div>
+      <div class="btn-row" style="margin-top:6px">
+        ${e.arquivos.map(f => `<button class="btn sm" data-act="abrir-entrega" data-token="${esc(f.token)}" data-nome="${esc(f.nome)}" data-kind="${esc(f.kind)}">📄 ${esc(f.nome)}</button>`).join('')}
+      </div>
+    </div>`).join('');
+  return h;
+}
+
+function htmlEsteira(){
+  let h = `<div class="sec-head"><div class="sec-title">🎬 Em produção (${D.videos.length})</div><button class="btn sm pri" data-act="abrir-novo">+ Novo</button></div>`;
+  if (!D.videos.length) h += `<div class="card" style="color:var(--mut)">Nenhum vídeo ativo agora.</div>`;
+  h += D.videos.map(v => `
+    <div class="card" style="cursor:pointer" data-act="abrir-video" data-key="${esc(v.key)}" data-tab="resumo">
+      <div class="card-h">
+        <div><div class="card-tit">${esc(v.nome_curto)}</div>
+        <div style="font-size:11.5px;color:var(--mut)">${esc(v.canal)} · ${esc(v.formato)} · ${esc(v.quem_exibicao)}</div></div>
+        <span class="st-tag ${v.status==='precisa_de_voce'?'st-alerta':v.espera?'st-wait':'st-live'}">${v.feitas}/${v.total}</span>
+      </div>
+      <div class="steps">${v.etapas.map(e => `<div class="step ${statusClasse(e.status)}" title="${esc(e.nome)}: ${esc(e.status)}"></div>`).join('')}</div>
+      <div style="font-size:12px;color:var(--mut)">${esc(v.etapa_nome)} · ${esc(v.detalhe || v.status)}</div>
+    </div>`).join('');
+
+  h += `<div class="sec-head" style="margin-top:12px"><div class="sec-title">🏥 Fila (${D.fila ? D.fila.length : '?'})</div><span style="font-size:11px;color:var(--mut)">${esc(D.fila_atualizada_em || '')}</span></div>`;
+  if (D.fila === null) h += `<div class="card" style="color:var(--mut)">Fila aguardando próxima sincronização do Vigia.</div>`;
+  else if (!D.fila.length) h += `<div class="card" style="color:var(--mut)">Fila vazia.</div>`;
+  else h += D.fila.map(r => `<div class="card" style="padding:8px 11px">
+    <div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(r.canal)} · ${esc(r.status||'na_fila')}</b>${r.depois_de?'<span class="st-tag st-wait">⏳ depois de</span>':''}</div>
+    <div style="font-size:12px;color:var(--mut);margin-top:3px">${esc(r.tema || r.video_key)}</div>
+  </div>`).join('');
+
+  if ((D.publicados_recentes || []).length) {
+    h += `<div class="sec-head" style="margin-top:12px"><div class="sec-title">🚀 Publicados recentes</div></div>`;
+    h += D.publicados_recentes.map(p => {
+      const href = urlSegura(p.link);
+      return `<div class="card" style="padding:8px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div><b>${esc(p.nome_curto)}</b><div style="font-size:11px;color:var(--mut)">${esc(p.canal)} · ${esc(p.quando)}</div></div>
+        ${href ? `<a class="btn sm" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Abrir</a>` : ''}
+      </div>`;
+    }).join('');
+  }
+  return h;
+}
+
+function htmlControle(){
+  const p = D.portoes || {aprovacao_roteiro:true, aprovacao_voz:true};
+  const ords = D.ordens || [];
+  let h = `<div class="sec-head"><div class="sec-title">⚙️ Portões de aprovação</div></div>
+    <div class="card">
+      <div class="switch-row">
+        <div><b>Portão do roteiro</b><div style="font-size:12px;color:var(--mut)">Passa por você antes de voz/thumb</div></div>
+        <button class="btn sm ${p.aprovacao_roteiro?'ok':''}" data-act="toggle-portao" data-campo="aprovacao_roteiro" data-valor="${!p.aprovacao_roteiro}">${p.aprovacao_roteiro?'LIGADO':'DESLIGADO'}</button>
+      </div>
+      <div class="switch-row" style="border-bottom:none">
+        <div><b>Portão da voz</b><div style="font-size:12px;color:var(--mut)">Você ouve o MP3 antes dos clipes/edição</div></div>
+        <button class="btn sm ${p.aprovacao_voz?'ok':''}" data-act="toggle-portao" data-campo="aprovacao_voz" data-valor="${!p.aprovacao_voz}">${p.aprovacao_voz?'LIGADO':'DESLIGADO'}</button>
+      </div>
+      ${PORT_CONFIRM ? `<div style="margin-top:8px;padding:9px;border-radius:9px;background:#2a2010;border:1px solid var(--ouro)">
+        <div style="font-size:12px;margin-bottom:6px">Confirmar troca de <b>${esc(PORT_CONFIRM.campo)}</b> para <b>${PORT_CONFIRM.valor?'LIGADO':'DESLIGADO'}</b>?</div>
+        <div class="btn-row" style="margin-top:0">
+          <button class="btn sm pri" data-act="confirmar-portao">Confirmar</button>
+          <button class="btn sm" data-act="cancelar-portao">Cancelar</button>
+        </div>
+      </div>` : ''}
+    </div>`;
+
+  h += `<div class="sec-head" style="margin-top:12px"><div class="sec-title">📨 Ordens enviadas pela Vila</div><button class="btn sm pri" data-act="abrir-novo">+ Novo vídeo</button></div>`;
+  if (!ords.length) h += `<div class="card" style="color:var(--mut)">Nenhuma ordem enviada pela Vila ainda.</div>`;
+  else h += ords.map((o, idx) => `<div class="card" style="padding:9px 11px">
+    <div style="display:flex;justify-content:space-between;gap:6px;font-size:11.5px">
+      <span class="st-tag ${o.status==='entregue'?'st-ok':'st-wait'}">${o.status==='entregue'?'✅ Entregue':'⏳ Na fila do Vigia (até 15m)'}</span>
+      <span style="color:var(--mut)">${esc(o.criado_em)}</span>
+    </div>
+    <div style="font-size:12.5px;margin-top:5px">${esc(o.texto)}</div>
+    <div class="btn-row" style="margin-top:6px"><button class="btn sm" data-act="copiar-ordem" data-idx="${idx}">📋 Copiar para mandar agora</button></div>
+  </div>`).join('');
+  return h;
+}
+
+function renderTopbar(){
+  document.getElementById('hora-rel').textContent = D.hora_servidor || '';
+  const gpu = D.gpu;
+  document.getElementById('pill-gpu').textContent = D.placa
+    ? `🎛️ Placa ocupada: ${D.placa.slice(0,28)}`
+    : (gpu ? `🎛️ GPU ${gpu.uso}% · ${(gpu.vram_usada/1024).toFixed(1)}/${(gpu.vram_total/1024).toFixed(0)}GB` : '🎛️ Placa livre');
+
+  const nPend = (D.pendencias || []).length;
+  const pPend = document.getElementById('pill-pend');
+  if (nPend) {
+    pPend.style.display = 'inline-flex';
+    pPend.textContent = `🔴 ${nPend} aguardando você`;
+    pPend.onclick = () => irParaAprovar();
+  } else pPend.style.display = 'none';
+
+  const bMob = document.getElementById('badge-mob');
+  bMob.style.display = nPend ? 'flex' : 'none'; bMob.textContent = nPend;
+  document.getElementById('badge-desk').textContent = nPend ? `(${nPend})` : '';
+
+  const ativos = Object.values(D.agentes).filter(a => a.estado === 'trabalhando');
+  document.getElementById('chips-live').innerHTML = ativos.slice(0, 3).map(a =>
+    `<span class="chip-ag" data-act="abrir-agente" data-agente="${esc(a.nome)}"><span class="dot pulse"></span> ${esc(a.exibicao)} · ${esc(a.acao.slice(0,22))}</span>`
+  ).join('');
+}
+
+function renderPaineis(){
+  if (!D) return;
+  const db = document.getElementById('desk-body');
+  if (ABA_DESK === 'aprovar') db.innerHTML = htmlAprovar();
+  else if (ABA_DESK === 'aovivo') db.innerHTML = htmlAoVivo();
+  else if (ABA_DESK === 'videos') db.innerHTML = htmlEsteira();
+  else db.innerHTML = htmlControle() + `<div style="height:10px"></div>`;
+
+  document.getElementById('pane-aprovar').innerHTML = htmlAprovar();
+  document.getElementById('pane-videos').innerHTML = htmlEsteira();
+  document.getElementById('pane-aovivo').innerHTML = htmlAoVivo() + htmlControle();
+}
+
+function irParaAprovar(){
+  if (window.innerWidth < 920) setAbaMob('aprovar');
+  else setAbaDesk('aprovar');
+}
+
+function setAbaMob(m){
+  ABA_MOB = m;
+  document.querySelectorAll('#bnav button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  const ehDesk = window.innerWidth >= 920;
+  document.getElementById('pane-vila').style.display = (ehDesk || m === 'vila') ? 'block' : 'none';
+  document.getElementById('pane-aprovar').style.display = (!ehDesk && m === 'aprovar') ? 'block' : 'none';
+  document.getElementById('pane-videos').style.display = (!ehDesk && m === 'videos') ? 'block' : 'none';
+  document.getElementById('pane-aovivo').style.display = (!ehDesk && m === 'aovivo') ? 'block' : 'none';
+}
+
+function setAbaDesk(t){
+  ABA_DESK = t;
+  document.querySelectorAll('#tabs-desk button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  renderPaineis();
+}
+
+/* ---------- Modais ricos ---------- */
+const _TEXTO_CACHE = {};
+async function carregarTexto(token, force=false){
+  if (!force && _TEXTO_CACHE[token]) return _TEXTO_CACHE[token];
+  const r = await fetch('/api/texto/' + encodeURIComponent(token), {credentials:'same-origin'});
+  if (r.status === 401) { abrirModalAuth(); throw new Error('Autenticação necessária'); }
+  if (!r.ok) throw new Error('Erro ao abrir arquivo');
+  const d = await r.json();
+  _TEXTO_CACHE[token] = d;
+  return d;
+}
+
+function formatarRoteiro(txt){
+  let palavras = 0;
+  const html = txt.split('\n').map(ln => {
+    const t = ln.trim();
+    if (t.startsWith('##')) return `<span class="md-bloco">${esc(ln)}</span>`;
+    if (t.startsWith('>')) {
+      const limpo = t.slice(1).trim();
+      palavras += limpo ? limpo.split(/\s+/).length : 0;
+      return `<div class="md-fala">${esc(limpo)}</div>`;
+    }
+    return `<div>${esc(ln)}</div>`;
+  }).join('');
+  const min = (palavras / 180).toFixed(1);
+  return {palavras, min, html};
+}
+
+let ESCOLHA_TIT = '1', ESCOLHA_THUMB = 'A';
+
+function abrirModalVideo(key, tab='resumo'){
+  const v = (D && D.videos || []).find(x => x.key === key);
+  if (!v) return;
+  MODAL = {tipo:'video', key};
+  MODAL_TAB = tab;
+  ESCOLHA_TIT = '1'; ESCOLHA_THUMB = 'A';
+  desenharModalVideo(v);
+  document.getElementById('modal-bg').classList.add('on');
+}
+
+async function desenharModalVideo(v){
+  if (!v) return;
+  document.getElementById('modal-tit').textContent = `🎬 ${v.nome_curto} (${v.feitas}/${v.total})`;
+  const tabs = [['resumo', '📋 Aprovar / Resumo']];
+  if (v.ativos.roteiro) tabs.push(['roteiro', '📝 Roteiro']);
+  if (v.ativos.previa_iphone || v.ativos.previa_celular || v.ativos.audio_voz) tabs.push(['midia', '🎬 Prévia / Voz']);
+  if ((v.ativos.thumbs && v.ativos.thumbs.length) || v.ativos.folha) tabs.push(['thumbs', '🖼️ Thumbs & Folha']);
+  if (v.ativos.ficha || (v.ativos.boletins && v.ativos.boletins.length)) tabs.push(['ficha', '🏷️ Ficha & Fiscal']);
+  if (v.ativos.log) tabs.push(['log', '📜 Log']);
+
+  const mt = document.getElementById('modal-tabs');
+  mt.style.display = 'flex';
+  mt.innerHTML = tabs.map(([id, lab]) => `<button class="${MODAL_TAB===id?'on':''}" data-act="modal-tab" data-tab="${esc(id)}">${esc(lab)}</button>`).join('');
+
+  const mb = document.getElementById('modal-b');
+  if (MODAL_TAB === 'resumo') {
+    let h = `<div style="margin-bottom:10px">
+      <div class="steps">${v.etapas.map(e => `<div class="step ${statusClasse(e.status)}" title="${esc(e.nome)}"></div>`).join('')}</div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut)">
+        <span>Etapa atual: <b style="color:var(--txt)">${esc(v.etapa_nome)}</b> (${esc(v.quem_exibicao)})</span>
+        <span>${esc(v.status)}</span>
+      </div>
+      <div style="margin-top:6px;font-size:12.5px">${esc(v.detalhe || '')}</div>
+    </div>`;
+
+    if (v.status === 'precisa_de_voce') {
+      h += `<div class="card urg">
+        <div style="font-weight:800;margin-bottom:6px">⚡ Sua decisão nesta etapa (${esc(v.etapa_nome)})</div>`;
+      if (v.etapa === 'aprovacao_final') {
+        const tits = v.ativos.titulos_sugeridos || [];
+        h += `<div style="font-size:12px;color:var(--mut);margin-top:4px">Escolha o Título:</div>
+          <div class="pick-grid" id="pick-tits">${['1','2','3'].map(n => {
+            const ach = tits.find(t => t.num === n);
+            return `<button type="button" class="pick ${ESCOLHA_TIT===n?'on':''}" data-act="pick-tit" data-val="${n}">
+              <b>Título ${n}</b><div style="font-size:11.5px;color:var(--mut);margin-top:2px">${esc(ach ? ach.titulo : 'Veja os 3 títulos na aba Ficha')}</div></button>`;
+          }).join('')}</div>`;
+        const ths = v.ativos.thumbs || [];
+        h += `<div style="font-size:12px;color:var(--mut);margin-top:6px">Escolha a Miniatura:</div>
+          <div class="pick-grid" id="pick-th">${['A','B','C'].map(L => {
+            const im = ths.find(t => t.letra === L);
+            return `<button type="button" class="pick ${ESCOLHA_THUMB===L?'on':''}" data-act="pick-th" data-val="${L}">
+              ${im ? `<img src="/api/midia/${encodeURIComponent(im.token)}">` : ''}<b>Miniatura ${L}</b></button>`;
+          }).join('')}</div>`;
+      }
+      h += `<textarea id="inp-obs" rows="2" placeholder="Observação opcional (ou descreva o ajuste que quer)…" style="margin-top:8px"></textarea>
+        <div class="btn-row">
+          <button class="btn ok" data-act="enviar-aprovacao" data-key="${esc(v.key)}" data-etapa="${esc(v.etapa)}">✅ Aprovar agora</button>
+          <button class="btn pink" data-act="enviar-ajuste" data-key="${esc(v.key)}" data-etapa="${esc(v.etapa)}">✏️ Pedir ajuste</button>
+        </div></div>`;
+    } else if (v.correio) {
+      h += `<div class="btn-row"><button class="btn pri" data-act="prep-pub" data-key="${esc(v.key)}">🚀 Preparar "pode publicar"</button></div>`;
+    } else {
+      h += `<div class="card"><div style="font-size:12px;margin-bottom:6px">💬 Mandar recado para o condutor deste vídeo:</div>
+        <textarea id="inp-rec-v" rows="2" placeholder="Ex.: confira tal trecho, mude o foco..."></textarea>
+        <div class="btn-row"><button class="btn pri" data-act="enviar-rec-vid" data-key="${esc(v.key)}">Enviar recado</button>
+        <button class="btn" data-act="enviar-retomar" data-key="${esc(v.key)}">🔄 Pedir para retomar</button></div></div>`;
+    }
+
+    h += `<div style="font-weight:800;font-size:12.5px;margin:10px 0 6px">Todas as 15 etapas</div>`;
+    h += v.etapas.map(e => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--borda);font-size:12px">
+      <span><b>${esc(e.nome)}</b> <span style="color:var(--mut)">(${esc(e.quem)})</span></span>
+      <span class="st-tag ${e.status==='ok'?'st-ok':e.status==='precisa_de_voce'?'st-alerta':e.status==='rodando'?'st-live':'st-idle'}">${esc(e.status)}</span>
+    </div>`).join('');
+    mb.innerHTML = h;
+    return;
+  }
+
+  if (MODAL_TAB === 'roteiro' && v.ativos.roteiro) {
+    mb.innerHTML = '<div style="color:var(--mut)">Carregando roteiro…</div>';
+    try {
+      const d = await carregarTexto(v.ativos.roteiro.token);
+      const r = formatarRoteiro(d.texto);
+      mb.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:12.5px">
+        <b>${esc(d.nome)}</b><span>${r.palavras} palavras · ~${r.min} min falados</span></div>
+        <div class="md-view" style="white-space:normal">${r.html}</div>`;
+    } catch(e) { mb.innerHTML = '<div class="card">Erro ao ler roteiro.</div>'; }
+    return;
+  }
+
+  if (MODAL_TAB === 'midia') {
+    let h = '';
+    const prev = v.ativos.previa_iphone || v.ativos.previa_celular;
+    if (v.ativos.audio_voz) {
+      h += `<div class="card"><b>🎙️ Narração (${esc(v.ativos.audio_voz.nome)})</b>
+        <audio class="voz" controls preload="metadata" src="/api/midia/${encodeURIComponent(v.ativos.audio_voz.token)}"></audio></div>`;
+    }
+    if (prev) {
+      h += `<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <b>🎬 ${esc(prev.nome)} (${prev.mb} MB)</b>
+        ${v.ativos.previa_celular && v.ativos.previa_iphone ? `<span style="font-size:11.5px;color:var(--mut)">Versão leve para celular</span>` : ''}</div>
+        <video class="previa" controls playsinline preload="metadata" src="/api/midia/${encodeURIComponent(prev.token)}"></video></div>`;
+    }
+    mb.innerHTML = h || '<div class="card">Sem prévia ou áudio disponível ainda.</div>';
+    return;
+  }
+
+  if (MODAL_TAB === 'thumbs') {
+    let h = '';
+    if (v.ativos.thumbs && v.ativos.thumbs.length) {
+      h += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <b>Miniaturas (${v.ativos.thumbs.length})</b>
+        <button class="btn sm" data-act="toggle-thumbs-mini">🔍 Alternar tamanho miniatura (feed)</button></div>
+        <div class="thumbs-grid">${v.ativos.thumbs.map(t => `<div class="thumb-card">
+          <div style="font-weight:800;margin-bottom:5px">${t.letra ? 'Opção ' + esc(t.letra) : esc(t.nome)}</div>
+          <img src="/api/midia/${encodeURIComponent(t.token)}" data-act="toggle-thumb-img">
+        </div>`).join('')}</div>`;
+    }
+    if (v.ativos.folha) {
+      h += `<div class="card" style="margin-top:12px"><div style="font-weight:800;margin-bottom:6px">🎞️ Folha de quadros</div>
+        <img src="/api/midia/${encodeURIComponent(v.ativos.folha.token)}" style="width:100%;border-radius:8px"></div>`;
+    }
+    mb.innerHTML = h || '<div class="card">Sem imagens ainda.</div>';
+    return;
+  }
+
+  if (MODAL_TAB === 'ficha') {
+    mb.innerHTML = '<div style="color:var(--mut)">Carregando ficha e boletins…</div>';
+    let h = '';
+    if (v.ativos.ficha) {
+      const f = await carregarTexto(v.ativos.ficha.token);
+      h += `<div class="card"><b>🏷️ ${esc(f.nome)}</b><div class="md-view" style="margin-top:6px">${esc(f.texto)}</div></div>`;
+    }
+    for (const b of (v.ativos.boletins || [])) {
+      const bd = await carregarTexto(b.token);
+      h += `<div class="card"><b>✔️ ${esc(bd.nome)}</b><div class="md-view" style="margin-top:6px">${esc(bd.texto)}</div></div>`;
+    }
+    mb.innerHTML = h || '<div class="card">Sem ficha ou boletim ainda.</div>';
+    return;
+  }
+
+  if (MODAL_TAB === 'log' && v.ativos.log) {
+    mb.innerHTML = '<div style="color:var(--mut)">Carregando log…</div>';
+    const lg = await carregarTexto(v.ativos.log.token, true);
+    const ult = lg.texto.split('\n').slice(-45).join('\n');
+    mb.innerHTML = `<div class="btn-row" style="margin-top:0;margin-bottom:8px"><button class="btn sm" data-act="refresh-log" data-key="${esc(v.key)}">🔄 Atualizar log</button></div>
+      <div class="md-view mono" style="font-size:11.5px">${esc(ult)}</div>`;
+  }
+}
+
+function abrirModalAgente(nome){
+  const a = D && D.agentes && D.agentes[nome];
+  if (!a) return;
+  MODAL = {tipo:'agente', nome};
+  document.getElementById('modal-tabs').style.display = 'none';
+  document.getElementById('modal-tit').textContent = `${a.exibicao} · ${a.estado === 'trabalhando' ? 'Ao vivo' : a.cargo}`;
+  const ents = (D.entregas_recentes || []).filter(e => e.de === nome || e.para === nome).slice(0, 6);
+  const vs = D.videos.filter(v => v.quem === nome);
+
+  let h = `<div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+    ${a.sprite ? `<img src="/sprites/${encodeURIComponent(a.sprite)}" style="width:48px;height:60px;image-rendering:pixelated">` : `<div style="width:48px;height:60px;display:flex;align-items:center;justify-content:center;font-size:28px;background:#0f172a;border-radius:8px">🛡️</div>`}
+    <div>
+      <div style="font-weight:800;font-size:15px">${esc(a.exibicao)}</div>
+      <div style="font-size:12.5px;color:var(--mut)">${esc(a.cargo)}</div>
+      <div style="margin-top:4px">${estadoTxt(nome) || '<span class="st-tag st-idle">Livre agora</span>'}</div>
+    </div>
+  </div>`;
+
+  if (a.resumo) h += `<div class="card"><b>Última atividade</b><div style="font-size:12.5px;margin-top:4px">${esc(a.resumo)}</div></div>`;
+  if (vs.length) {
+    h += `<div class="card"><b>Vídeos na esteira com ${esc(a.exibicao)}</b>` +
+      vs.map(v => `<div class="btn-row"><button class="btn" data-act="abrir-video" data-key="${esc(v.key)}" data-tab="resumo">🎬 ${esc(v.nome_curto)} (${esc(v.etapa_nome)})</button></div>`).join('') + `</div>`;
+  }
+  if (ents.length) {
+    h += `<div class="card"><b>Entregas recentes</b>` + ents.map(e => `
+      <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--borda)">
+        <div style="font-size:12px"><b>${esc(e.de_exibicao)} → ${esc(e.para_exibicao)}</b> · ${esc(e.hora)}</div>
+        <div class="btn-row" style="margin-top:5px">${e.arquivos.map(f => `<button class="btn sm" data-act="abrir-entrega" data-token="${esc(f.token)}" data-nome="${esc(f.nome)}" data-kind="${esc(f.kind)}">📄 ${esc(f.nome)}</button>`).join('')}</div>
+      </div>`).join('') + `</div>`;
+  }
+
+  h += `<div class="card"><b>💬 Mandar recado / ordem para ${esc(a.exibicao)}</b>
+    <textarea id="inp-rec-ag" rows="2" placeholder="Escreva sua instrução…" style="margin-top:6px"></textarea>
+    <div class="btn-row">
+      <button class="btn pri" data-act="enviar-rec-ag" data-agente="${esc(nome)}">Enviar pela Vila</button>
+      <button class="btn" data-act="copiar-rec-ag" data-agente="${esc(nome)}">📋 Copiar para chat</button>
+    </div></div>`;
+
+  document.getElementById('modal-b').innerHTML = h;
+  document.getElementById('modal-bg').classList.add('on');
+}
+
+async function abrirArquivoEntrega(token, nome, kind){
+  MODAL = {tipo:'arquivo', token};
+  document.getElementById('modal-tabs').style.display = 'none';
+  document.getElementById('modal-tit').textContent = `📄 ${nome}`;
+  const mb = document.getElementById('modal-b');
+  if (/\.(png|jpe?g|webp)$/i.test(nome)) {
+    mb.innerHTML = `<img src="/api/midia/${encodeURIComponent(token)}" style="width:100%;border-radius:10px">`;
+  } else if (/\.(md|txt|log|json|jsonl|csv|ya?ml|srt|vtt)$/i.test(nome)) {
+    mb.innerHTML = '<div style="color:var(--mut)">Carregando arquivo…</div>';
+    document.getElementById('modal-bg').classList.add('on');
+    try {
+      const d = await carregarTexto(token);
+      mb.innerHTML = `<div class="md-view">${esc(d.texto)}</div>`;
+    } catch(e) { mb.innerHTML = '<div class="card">Não foi possível abrir o arquivo como texto.</div>'; }
+  } else {
+    mb.innerHTML = `<div class="card">
+      <div style="margin-bottom:8px">Este tipo de anexo é oferecido apenas para download seguro:</div>
+      <a class="btn pri" href="/api/midia/${encodeURIComponent(token)}" download="${esc(nome)}">⬇️ Baixar ${esc(nome)}</a>
+    </div>`;
+  }
+  document.getElementById('modal-bg').classList.add('on');
+}
+
+function abrirModalNovo(canal=''){
+  const canais = (D && D.canais) || [];
+  const sel = canal || (canais[0] && canais[0].id) || '';
+  const opts = canais.map(c => `<option value="${esc(c.id)}" ${sel===c.id?'selected':''}>${esc(c.nome)}</option>`).join('');
+  MODAL = {tipo:'novo'};
+  document.getElementById('modal-tabs').style.display = 'none';
+  document.getElementById('modal-tit').textContent = '➕ Pedir novo vídeo na fila';
+  document.getElementById('modal-b').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div><label style="font-size:12px;color:var(--mut)">Canal</label>
+        <select id="nv-canal">${opts}</select></div>
+      <div><label style="font-size:12px;color:var(--mut)">Formato</label>
+        <select id="nv-fmt"><option value="longo">Longo</option><option value="short">Short</option></select></div>
+      <div><label style="font-size:12px;color:var(--mut)">Tema / Ideia</label>
+        <textarea id="nv-tema" rows="2" placeholder="Ex.: Como automatizar um fluxo prático com IA..."></textarea></div>
+      <div><label style="font-size:12px;color:var(--mut)">Link de referência (opcional)</label>
+        <input type="text" id="nv-ref" placeholder="https://youtu.be/..."></div>
+      <div class="btn-row"><button class="btn pri" data-act="enviar-novo">Colocar na fila</button></div>
+    </div>`;
+  document.getElementById('modal-bg').classList.add('on');
+}
+
+function abrirModalPortoes(){
+  if (window.innerWidth >= 920) { setAbaDesk('controle'); return; }
+  MODAL = {tipo:'portoes'};
+  document.getElementById('modal-tabs').style.display = 'none';
+  document.getElementById('modal-tit').textContent = '🎛️ GPU, Portões e Ordens';
+  document.getElementById('modal-b').innerHTML = htmlControle();
+  document.getElementById('modal-bg').classList.add('on');
+}
+
+function prepararPublicar(key){
+  const frase = `Diretor, pode publicar o vídeo ${key}.`;
+  MODAL = {tipo:'pub'};
+  document.getElementById('modal-tabs').style.display = 'none';
+  document.getElementById('modal-tit').textContent = '🚀 Publicar somente pelo chat';
+  document.getElementById('modal-b').innerHTML = `
+    <div class="card">
+      <div style="margin-bottom:8px">Por segurança, a Vila nunca publica sozinha. Copie e mande esta frase no chat do Diretor:</div>
+      <textarea rows="2" readonly>${esc(frase)}</textarea>
+      <div class="btn-row"><button class="btn pri" data-act="copiar-frase" data-frase="${esc(frase)}">📋 Copiar frase</button></div>
+    </div>`;
+  document.getElementById('modal-bg').classList.add('on');
+}
+
+function abrirModalAuth(){
+  if (MODAL && MODAL.tipo === 'auth') return;
+  MODAL = {tipo:'auth'};
+  document.getElementById('modal-tabs').style.display = 'none';
+  document.getElementById('modal-tit').textContent = '🔒 Acesso protegido da Vila';
+  document.getElementById('modal-b').innerHTML = `
+    <div class="card">
+      <div style="font-size:12.5px;margin-bottom:8px">Informe o token exibido no terminal do servidor (ou configurado em <code>VILA_API_TOKEN</code> / <code>config.json</code>):</div>
+      <input type="password" id="inp-auth-tok" class="campo" placeholder="Cole o token de acesso">
+      <div class="btn-row"><button class="btn pri" data-act="enviar-auth">Entrar</button></div>
+    </div>`;
+  document.getElementById('modal-bg').classList.add('on');
+}
+
+async function enviarAuth(){
+  const inp = document.getElementById('inp-auth-tok');
+  const tok = ((inp && inp.value) || '').trim();
+  if (!tok) { toast('Informe o token de acesso.'); return; }
+  try {
+    const r = await fetch('/api/auth', {
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({token: tok})
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.erro || 'Token inválido');
+    CSRF_TOKEN = d.csrf || '';
+    document.getElementById('modal-bg').classList.remove('on');
+    MODAL = null;
+    toast('🔓 Autenticado!');
+    await buscarEstado();
+    if (!SSE_ATIVO) iniciarStream();
+  } catch(e) {
+    toast('❌ ' + e.message, 4500);
+  }
+}
+
+/* ---------- Ações POST ---------- */
+async function postJSON(url, body){
+  const headers = {'Content-Type':'application/json'};
+  if (CSRF_TOKEN) headers['X-Vila-Token'] = CSRF_TOKEN;
+  const r = await fetch(url, {
+    method:'POST',
+    credentials:'same-origin',
+    headers,
+    body:JSON.stringify(body)
+  });
+  if (r.status === 401) {
+    abrirModalAuth();
+    throw new Error('Autenticação necessária');
+  }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.ok) throw new Error(d.erro || 'Falha na requisição');
+  return d;
+}
+
+async function enviarAprovacao(key, etapa){
+  const obs = (document.getElementById('inp-obs') || {}).value || '';
+  try {
+    await postJSON('/api/aprovar', {key, etapa, titulo: ESCOLHA_TIT, thumb: ESCOLHA_THUMB, obs});
+    toast('✅ Aprovado na esteira! Vigia avisa o condutor (ou copie para acelerar).');
+    document.getElementById('modal-bg').classList.remove('on'); MODAL = null;
+    await buscarEstado();
+  } catch(e) { toast('❌ ' + e.message, 4500); }
+}
+
+async function enviarAjuste(key, etapa){
+  const obs = ((document.getElementById('inp-obs') || {}).value || '').trim();
+  if (!obs) { toast('Escreva qual ajuste você quer antes de enviar.'); return; }
+  try {
+    await postJSON('/api/ajuste', {key, etapa, texto: obs});
+    toast('✏️ Pedido de ajuste salvo! Vigia entrega ao condutor.');
+    document.getElementById('modal-bg').classList.remove('on'); MODAL = null;
+    await buscarEstado();
+  } catch(e) { toast('❌ ' + e.message, 4500); }
+}
+
+async function enviarRecadoVideo(key){
+  const txt = ((document.getElementById('inp-rec-v') || {}).value || '').trim();
+  if (!txt) { toast('Escreva o recado.'); return; }
+  try {
+    await postJSON('/api/recado', {key, texto: txt});
+    toast('💬 Recado salvo na fila do Vigia!');
+    document.getElementById('modal-bg').classList.remove('on'); MODAL = null;
+    await buscarEstado();
+  } catch(e) { toast('❌ ' + e.message, 4500); }
+}
+
+async function enviarRetomar(key){
+  try {
+    await postJSON('/api/retomar', {key});
+    toast('🔄 Pedido de retomada registrado!');
+    await buscarEstado();
+  } catch(e) { toast('❌ ' + e.message, 4500); }
+}
+
+async function enviarRecadoAgente(agente){
+  const txt = ((document.getElementById('inp-rec-ag') || {}).value || '').trim();
+  if (!txt) { toast('Escreva o recado.'); return; }
+  try {
+    await postJSON('/api/recado', {agente, texto: txt});
+    toast(`💬 Recado para ${agente} enviado!`);
+    document.getElementById('modal-bg').classList.remove('on'); MODAL = null;
+    await buscarEstado();
+  } catch(e) { toast('❌ ' + e.message, 4500); }
+}
+
+function copiarRecadoAgente(agente){
+  const txt = ((document.getElementById('inp-rec-ag') || {}).value || '').trim();
+  copiarTexto(`Diretor, recado para ${agente}: ${txt}`);
+}
+
+async function enviarNovoVideo(){
+  const canal = document.getElementById('nv-canal').value;
+  const formato = document.getElementById('nv-fmt').value;
+  const tema = document.getElementById('nv-tema').value.trim();
+  const ref = document.getElementById('nv-ref').value.trim();
+  if (!tema) { toast('Escreva o tema do vídeo.'); return; }
+  try {
+    await postJSON('/api/novo-video', {canal, formato, tema, ref});
+    toast('➕ Pedido de novo vídeo enviado!');
+    document.getElementById('modal-bg').classList.remove('on'); MODAL = null;
+    await buscarEstado();
+  } catch(e) { toast('❌ ' + e.message, 4500); }
+}
+
+function pedirTogglePortao(campo, valor){
+  PORT_CONFIRM = {campo, valor};
+  renderPaineis();
+  if (MODAL && MODAL.tipo === 'portoes') document.getElementById('modal-b').innerHTML = htmlControle();
+}
+
+async function confirmarPortao(){
+  if (!PORT_CONFIRM) return;
+  const body = Object.assign({}, D.portoes, {[PORT_CONFIRM.campo]: PORT_CONFIRM.valor});
+  PORT_CONFIRM = null;
+  try {
+    await postJSON('/api/portoes', body);
+    toast('🎛️ Portão atualizado!');
+    await buscarEstado();
+    if (MODAL && MODAL.tipo === 'portoes') document.getElementById('modal-b').innerHTML = htmlControle();
+  } catch(e) { toast('❌ ' + e.message, 4500); }
+}
+
+/* ---------- Delegador de eventos sem onclick inline ---------- */
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+  if (act === 'abrir-video') abrirModalVideo(el.dataset.key, el.dataset.tab || 'resumo');
+  else if (act === 'abrir-agente') abrirModalAgente(el.dataset.agente);
+  else if (act === 'abrir-entrega') abrirArquivoEntrega(el.dataset.token, el.dataset.nome, el.dataset.kind);
+  else if (act === 'abrir-novo') abrirModalNovo();
+  else if (act === 'prep-pub') prepararPublicar(el.dataset.key);
+  else if (act === 'toggle-portao') pedirTogglePortao(el.dataset.campo, el.dataset.valor === 'true');
+  else if (act === 'confirmar-portao') confirmarPortao();
+  else if (act === 'cancelar-portao') { PORT_CONFIRM = null; renderPaineis(); if (MODAL && MODAL.tipo === 'portoes') document.getElementById('modal-b').innerHTML = htmlControle(); }
+  else if (act === 'copiar-ordem') { const i = Number(el.dataset.idx); copiarTexto(((D && D.ordens) || [])[i]?.texto || ''); }
+  else if (act === 'modal-tab') { MODAL_TAB = el.dataset.tab; if (MODAL && MODAL.key) desenharModalVideo((D.videos || []).find(x => x.key === MODAL.key)); }
+  else if (act === 'pick-tit') { ESCOLHA_TIT = el.dataset.val; el.parentNode.querySelectorAll('.pick').forEach(x => x.classList.remove('on')); el.classList.add('on'); }
+  else if (act === 'pick-th') { ESCOLHA_THUMB = el.dataset.val; el.parentNode.querySelectorAll('.pick').forEach(x => x.classList.remove('on')); el.classList.add('on'); }
+  else if (act === 'enviar-aprovacao') enviarAprovacao(el.dataset.key, el.dataset.etapa);
+  else if (act === 'enviar-ajuste') enviarAjuste(el.dataset.key, el.dataset.etapa);
+  else if (act === 'enviar-rec-vid') enviarRecadoVideo(el.dataset.key);
+  else if (act === 'enviar-retomar') enviarRetomar(el.dataset.key);
+  else if (act === 'toggle-thumbs-mini') document.querySelectorAll('.thumb-card img').forEach(i => i.classList.toggle('thumb-mini'));
+  else if (act === 'toggle-thumb-img') el.classList.toggle('thumb-mini');
+  else if (act === 'refresh-log') desenharModalVideo((D.videos || []).find(x => x.key === el.dataset.key));
+  else if (act === 'enviar-rec-ag') enviarRecadoAgente(el.dataset.agente);
+  else if (act === 'copiar-rec-ag') copiarRecadoAgente(el.dataset.agente);
+  else if (act === 'enviar-novo') enviarNovoVideo();
+  else if (act === 'copiar-frase') copiarTexto(el.dataset.frase);
+  else if (act === 'enviar-auth') enviarAuth();
+});
+
+/* ---------- Atualização em tempo real (SSE + fallback) ---------- */
+let ULTIMO_HASH = '';
+function aplicarEstado(novo){
+  D = novo;
+  const mudou = novo.hash_estado !== ULTIMO_HASH;
+  ULTIMO_HASH = novo.hash_estado;
+  renderTopbar();
+  if (mudou) {
+    garantirSalas();
+    renderCidade();
+    renderPaineis();
+  }
+}
+
+async function buscarEstado(){
+  try {
+    const r = await fetch(DEMO ? '/api/estado?demo=1' : '/api/estado', {cache:'no-store', credentials:'same-origin'});
+    const csrf = r.headers.get('X-Vila-CSRF');
+    if (csrf) CSRF_TOKEN = csrf;
+    if (r.status === 401) {
+      setConexao('warn', 'Login necessário');
+      abrirModalAuth();
+      return false;
+    }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    setConexao('live', d.demo ? 'Ao vivo (Demo)' : 'Ao vivo');
+    aplicarEstado(d);
+    return true;
+  } catch(e) {
+    setConexao('err', 'Sem conexão com o PC');
+    return false;
+  }
+}
+
+function setConexao(tipo, txt){
+  const p = document.getElementById('pill-live');
+  p.className = 'pill ' + tipo;
+  document.getElementById('live-txt').textContent = txt;
+}
+
+function iniciarStream(){
+  if (SSE_ATIVO) return;
+  if (DEMO) { setInterval(buscarEstado, 4000); SSE_ATIVO = true; return; }
+  SSE_ATIVO = true;
+  let es = null;
+  const conectar = () => {
+    try {
+      es = new EventSource('/api/stream');
+      es.onopen = () => setConexao('live', 'Ao vivo');
+      es.onmessage = ev => {
+        try {
+          const d = JSON.parse(ev.data);
+          setConexao('live', d.demo ? 'Ao vivo (Demo)' : 'Ao vivo');
+          aplicarEstado(d);
+        } catch(e) {}
+      };
+      es.onerror = () => {
+        setConexao('warn', 'Reconectando…');
+      };
+    } catch(e) {
+      setConexao('warn', 'Atualizando a cada 3s');
+    }
+  };
+  conectar();
+  setInterval(() => {
+    if (!es || es.readyState === 2) buscarEstado();
+  }, 3500);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      buscarEstado();
+      requestAnimationFrame(desenharQuadros);
+    }
+  });
+}
+
+document.getElementById('modal-close').onclick = () => { document.getElementById('modal-bg').classList.remove('on'); MODAL = null; };
+document.getElementById('modal-bg').onclick = e => { if (e.target.id === 'modal-bg') { e.target.classList.remove('on'); MODAL = null; } };
+document.getElementById('btn-novo-top').onclick = () => abrirModalNovo();
+document.getElementById('bnav').querySelectorAll('button').forEach(b => b.onclick = () => setAbaMob(b.dataset.m));
+document.getElementById('tabs-desk').querySelectorAll('button').forEach(b => b.onclick = () => setAbaDesk(b.dataset.t));
+document.getElementById('filtro-casas').querySelectorAll('button').forEach(b => b.onclick = () => {
+  FILTRO_CASAS = b.dataset.f;
+  document.querySelectorAll('#filtro-casas button').forEach(x => x.classList.toggle('on', x === b));
+  garantirSalas();
+});
+window.addEventListener('resize', () => setAbaMob(ABA_MOB));
+
+setAbaMob('vila');
+(async () => {
+  const ok = await buscarEstado();
+  if (ok || !AUTH_REQ) iniciarStream();
+})();
+requestAnimationFrame(desenharQuadros);
+</script>
+</body>
+</html>

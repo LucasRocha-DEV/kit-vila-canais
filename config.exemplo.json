@@ -1,0 +1,80 @@
+{
+  "nome_criador": "Criador",
+  "porta_servidor": 8766,
+  "acesso_rede_local": false,
+  "token_acesso": "",
+  "hosts_permitidos": [],
+  "ajustar_preferencia_gpu_windows": false,
+  "telemetria_externa": {
+    "descobrir_agentes_openbot": false,
+    "ler_logs_provedores_locais": false,
+    "ler_transfers_openbot": false,
+    "ler_screenshots_navegador": false,
+    "inspecionar_processos_windows": false,
+    "consultar_gpu_nvidia": true
+  },
+  "limite_paralelo": 2,
+  "pasta_canais": "./canais",
+  "pasta_remotion": "./remotion",
+  "pasta_openbot_agents": "",
+  "pasta_openbot_transfers": "",
+  "pasta_trava_gpu": "./trava-placa-de-video",
+  "voz": {
+    "engine": "omnivoice",
+    "voice_id": "SEU_ID_DE_VOZ_NO_VOICESTUDIO",
+    "idioma": "pt"
+  },
+  "canais": [
+    {
+      "id": "canal_tech",
+      "nome": "Canal Tech",
+      "casa": "Casa 1 · Tech",
+      "cor": "#2563eb",
+      "pasta": "canal-01-tech",
+      "short_do_longo": true,
+      "usar_omnivoice": true
+    },
+    {
+      "id": "canal_financas",
+      "nome": "Canal Finanças",
+      "casa": "Casa 2 · Finanças",
+      "cor": "#16a34a",
+      "pasta": "canal-02-financas",
+      "short_do_longo": false,
+      "usar_omnivoice": true
+    },
+    {
+      "id": "canal_curiosidades",
+      "nome": "Canal Curiosidades",
+      "casa": "Casa 3 · Curiosidades",
+      "cor": "#d97706",
+      "pasta": "canal-03-curiosidades",
+      "short_do_longo": false,
+      "usar_omnivoice": true
+    },
+    {
+      "id": "canal_negocios",
+      "nome": "Canal Negócios",
+      "casa": "Casa 4 · Negócios",
+      "cor": "#9333ea",
+      "pasta": "canal-04-negocios",
+      "short_do_longo": false,
+      "usar_omnivoice": true
+    }
+  ],
+  "agentes_ids": {
+    "Diretor": "",
+    "Vigia": "",
+    "Pauteiro": "",
+    "Roteirista": "",
+    "Fiscal": "",
+    "Designer": "",
+    "Montador": "",
+    "Carregador": "",
+    "Narrador": "",
+    "Shorteiro": "",
+    "Analista": "",
+    "Estrategista": "",
+    "Construtor": ""
+  }
+}

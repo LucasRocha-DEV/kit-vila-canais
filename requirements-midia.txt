@@ -1,0 +1,12 @@
+# O site Vila ao Vivo e o controle de estado (esteira.py novo/marcar/checar/painel/sync)
+# rodam apenas com a biblioteca padrão do Python 3.10+.
+#
+# Recomenda-se instalar estas dependências opcionais em um ambiente virtual (venv)
+# antes de ativar geração de voz local (OmniVoice) e conferência com faster-whisper:
+#   python -m venv .venv
+#   .venv\Scripts\activate
+#   python -m pip install -r requirements-midia.txt
+
+numpy>=1.26.0
+soundfile>=0.12.1
+faster-whisper>=1.0.0

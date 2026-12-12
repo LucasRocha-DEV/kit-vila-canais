@@ -1,0 +1,23 @@
+# Configuração local do usuário (nunca versionar)
+config.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Dados de execução e estado local da esteira
+canais/
+remotion/
+trava-placa-de-video/
+esteira/videos/
+esteira/vez/
+esteira/ordens_vila.jsonl
+*.tmp
+*.lock
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
